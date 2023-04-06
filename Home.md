@@ -29,4 +29,121 @@ These are the steps you need to take:
     3. Training the K-Means algorithm on the training data set
     4. Visualizing the clusters
 
+CODE
+
+import pandas as pd
+
+import matplotlib.pyplot as plt
+
+import seaborn as sns
+
+url='https://vincentarelbundock.github.io/Rdatasets/csv/'
+
+dataname='datasets/iris.csv'
+
+iris=pd.read_csv(url+dataname)
+
+iris=iris.drop('Unnamed: 0',1)
+
+iris.head()
+
+#Exploratory Data Analysis
+
+iris.describe()
+
+iris.info()# checking for Null values and datatypes
+
+iris.corr()
+
+iris.Species.value_counts()
+
+sns.FacetGrid(iris,hue='Species',size=5).map(plt.scatter,'Sepal.Length','Sepal.Width').add_legend() #2D Scatter Plot
+
+#Feature Scaling
+
+from sklearn.preprocessing import LabelEncoder
+
+from sklearn.cluster import KMeans
+
+from sklearn.metrics import classification_report
+
+X=iris.drop('Species',axis=1)
+
+y=iris['Species']
+
+#Changing the Species column(target value) to Numerical Values
+
+y_le=LabelEncoder()
+
+y=y_le.fit_transform(y)
+
+iris['Species']=y
+
+#Running k-means 
+
+#Fitting the input data
+
+kmean_cluster = KMeans(n_clusters=3)
+
+model_value=kmean_cluster.fit(X)
+
+#Predicting
+
+preds=model_value.predict(X)
+
+#Centroid values
+
+centroids = kmean_cluster.cluster_centers_
+
+#Assigning the names for our target values
+
+target_names = ['setosa', 'versicolor','virginica']
+
+print("Checking Clustering Accuracy\n\n")
+
+print(classification_report(y ,kmean_cluster.labels_ ,target_names=target_names))
+
+
+#Elbow Method
+
+#range(1,15) represents no of clusters k
+
+Error =[]
+
+for i in range(1, 12):
+
+    kmeans = KMeans(i).fit(X)
+
+    Error.append(kmeans.inertia_)
+
+fig,ax=plt.subplots(figsize=(6,4))
+
+ax=plt.plot(range(1, 12), Error,marker='*',ms=10,mec='r',mfc='b')
+
+plt.axvline(x=3, ls='--',color='red')
+
+plt.title('Elbow method')
+
+plt.xlabel('No of clusters k')
+
+plt.ylabel('Sum of Squared Error')
+
+plt.show()
+
+#Scatter plot
+
+sns.scatterplot(data=X, x='Sepal.Length', y='Sepal.Width', hue=preds,legend='auto')
+
+centers_x, centers_y = centroids[:,0], centroids[:,1]
+
+plt.plot(centers_x, centers_y,'*',color='r')
+
+plt.plot()
+
+plt.legend(title="Species",loc='upper left')
+
+plt.show()
+
+
+
 
